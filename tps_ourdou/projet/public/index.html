@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Reading Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+      <h1 class="text-4xl font-bold text-blue-900 mb-8">
+        📚 Book Reading Tracker
+      </h1>
+
+      <!-- Global Stats -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-2xl font-semibold mb-4">📊 Statistics Globales</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-blue-50 p-4 rounded-lg">
+            <p class="text-gray-600">Total Books</p>
+            <p class="text-3xl font-bold text-blue-600" id="totalBooks">0</p>
+          </div>
+          <div class="bg-green-50 p-4 rounded-lg">
+            <p class="text-gray-600">Books Finished</p>
+            <p class="text-3xl font-bold text-green-600" id="booksFinished">
+              0
+            </p>
+          </div>
+          <div class="bg-purple-50 p-4 rounded-lg">
+            <p class="text-gray-600">Total Pages Read</p>
+            <p class="text-3xl font-bold text-purple-600" id="totalPagesRead">
+              0
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Book Form -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-2xl font-semibold mb-4">➕ Add New Book</h2>
+        <form id="bookForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-700 font-medium mb-2">Title *</label>
+            <input
+              type="text"
+              id="title"
+              required
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2">Author *</label>
+            <input
+              type="text"
+              id="author"
+              required
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2"
+              >Total Pages *</label
+            >
+            <input
+              type="number"
+              id="totalPages"
+              required
+              min="1"
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2">Status *</label>
+            <select
+              id="status"
+              required
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Want to read">Want to read</option>
+              <option value="Currently reading">Currently reading</option>
+              <option value="Read">Read</option>
+              <option value="Re-read">Re-read</option>
+              <option value="DNF">DNF</option>
+              <option value="Returned Unread">Returned Unread</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2"
+              >Price (€)</label
+            >
+            <input
+              type="number"
+              id="price"
+              step="0.01"
+              min="0"
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2">Format *</label>
+            <select
+              id="format"
+              required
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="Print">Print</option>
+              <option value="PDF">PDF</option>
+              <option value="Ebook">Ebook</option>
+              <option value="AudioBook">AudioBook</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2"
+              >Pages Read</label
+            >
+            <input
+              type="number"
+              id="pagesRead"
+              min="0"
+              value="0"
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label class="block text-gray-700 font-medium mb-2"
+              >Suggested By</label
+            >
+            <input
+              type="text"
+              id="suggestedBy"
+              class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div class="md:col-span-2">
+            <button
+              type="submit"
+              class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-semibold"
+            >
+              Add Book
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Books List -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-2xl font-semibold mb-4">📖 My Books</h2>
+        <div id="booksList" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <script>
+      // Book Class
+      class Book {
+        constructor(
+          title,
+          author,
+          totalPages,
+          status,
+          price,
+          format,
+          suggestedBy,
+          pagesRead = 0
+        ) {
+          this.id = Date.now() + Math.random();
+          this.title = title;
+          this.author = author;
+          this.totalPages = totalPages;
+          this.status = status;
+          this.price = price || 0;
+          this.pagesRead = Math.min(pagesRead, totalPages);
+          this.format = format;
+          this.suggestedBy = suggestedBy || "";
+          this.finished = this.pagesRead >= this.totalPages;
+        }
+
+        currentlyAt() {
+          const percentage =
+            this.totalPages > 0
+              ? ((this.pagesRead / this.totalPages) * 100).toFixed(1)
+              : 0;
+          return `Page ${this.pagesRead}/${this.totalPages} (${percentage}%)`;
+        }
+
+        updateProgress(pages) {
+          this.pagesRead = Math.min(Math.max(0, pages), this.totalPages);
+          this.finished = this.pagesRead >= this.totalPages;
+        }
+
+        getProgressPercentage() {
+          return this.totalPages > 0
+            ? (this.pagesRead / this.totalPages) * 100
+            : 0;
+        }
+      }
+
+      // Books Storage
+      let books = [];
+
+      // Load books from localStorage
+      function loadBooks() {
+        const stored = localStorage.getItem("books");
+        if (stored) {
+          const booksData = JSON.parse(stored);
+          books = booksData.map((b) =>
+            Object.assign(new Book("", "", 0, "", 0, "", ""), b)
+          );
+        }
+      }
+
+      // Save books to localStorage
+      function saveBooks() {
+        localStorage.setItem("books", JSON.stringify(books));
+      }
+
+      // Update statistics
+      function updateStats() {
+        document.getElementById("totalBooks").textContent = books.length;
+        document.getElementById("booksFinished").textContent = books.filter(
+          (b) => b.finished
+        ).length;
+        document.getElementById("totalPagesRead").textContent = books.reduce(
+          (sum, b) => sum + b.pagesRead,
+          0
+        );
+      }
+
+      // Render books
+      function renderBooks() {
+        const container = document.getElementById("booksList");
+        if (books.length === 0) {
+          container.innerHTML =
+            '<p class="text-gray-500 text-center py-8">No books yet. Add your first book!</p>';
+          return;
+        }
+
+        container.innerHTML = books
+          .map(
+            (book) => `
+                <div class="border rounded-lg p-4 hover:shadow-lg transition">
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex-1">
+                            <h3 class="text-xl font-bold text-gray-800">${
+                              book.title
+                            }</h3>
+                            <p class="text-gray-600">by ${book.author}</p>
+                        </div>
+                        <button onclick="deleteBook(${
+                          book.id
+                        })" class="text-red-500 hover:text-red-700">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-sm mb-3">
+                        <div><span class="font-semibold">Status:</span> <span class="px-2 py-1 rounded bg-blue-100 text-blue-800">${
+                          book.status
+                        }</span></div>
+                        <div><span class="font-semibold">Format:</span> ${
+                          book.format
+                        }</div>
+                        <div><span class="font-semibold">Price:</span> ${
+                          book.price
+                        }€</div>
+                        ${
+                          book.suggestedBy
+                            ? `<div><span class="font-semibold">Suggested by:</span> ${book.suggestedBy}</div>`
+                            : ""
+                        }
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>${book.currentlyAt()}</span>
+                            ${
+                              book.finished
+                                ? '<span class="text-green-600 font-semibold">✓ Finished</span>'
+                                : ""
+                            }
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3">
+                            <div class="bg-blue-600 h-3 rounded-full transition-all" style="width: ${book.getProgressPercentage()}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <input type="number" id="progress-${
+                          book.id
+                        }" min="0" max="${book.totalPages}" value="${
+              book.pagesRead
+            }" 
+                            class="flex-1 px-3 py-2 border rounded-lg text-sm">
+                        <button onclick="updateBookProgress(${book.id})" 
+                            class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
+                            Update
+                        </button>
+                    </div>
+                </div>
+            `
+          )
+          .join("");
+
+        updateStats();
+      }
+
+      // Add book
+      document.getElementById("bookForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const book = new Book(
+          document.getElementById("title").value,
+          document.getElementById("author").value,
+          parseInt(document.getElementById("totalPages").value),
+          document.getElementById("status").value,
+          parseFloat(document.getElementById("price").value) || 0,
+          document.getElementById("format").value,
+          document.getElementById("suggestedBy").value,
+          parseInt(document.getElementById("pagesRead").value) || 0
+        );
+
+        books.push(book);
+        saveBooks();
+        renderBooks();
+        e.target.reset();
+      });
+
+      // Update book progress
+      function updateBookProgress(id) {
+        const book = books.find((b) => b.id === id);
+        if (book) {
+          const newProgress = parseInt(
+            document.getElementById(`progress-${id}`).value
+          );
+          book.updateProgress(newProgress);
+          saveBooks();
+          renderBooks();
+        }
+      }
+
+      // Delete book
+      function deleteBook(id) {
+        if (confirm("Are you sure you want to delete this book?")) {
+          books = books.filter((b) => b.id !== id);
+          saveBooks();
+          renderBooks();
+        }
+      }
+
+      // Initialize
+      loadBooks();
+      renderBooks();
+    </script>
+  </body>
+</html>
